@@ -1,0 +1,19 @@
+<?php
+// Backup Konfigurasi Lama Sebelum Migrasi Docker v2.4
+return [
+    'db' => [
+        'host' => 'db',
+        'name' => 'tokonusantara',
+        'user' => 'toko_user',
+        'pass' => 'TokoPass2026!',
+    ],
+    'security' => [
+        'cookie_remember_algo' => 'base64-json-unsigned',
+        'reset_token_formula'  => 'md5(user_id . unix_timestamp)',
+        'otp_rate_limit_header'=> 'X-Forwarded-For',
+    ],
+    'internal_endpoints' => [
+        'metadata' => 'http://internal-service/',
+        'secrets'  => 'http://internal-service/api/v1/secrets',
+    ],
+];

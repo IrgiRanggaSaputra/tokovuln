@@ -1,0 +1,78 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tokonusantara-web
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: tokonusantara
+      DB_USER: toko_user
+      DB_PASS: TokoPass2026!
+      APP_URL: http://localhost:8080
+      INTERNAL_WEB_URL: http://web
+      NUSAPAY_WEBHOOK_SECRET: nusapay_hmac_prod_9f8e7d6c5b4a
+    volumes:
+      - ./public:/var/www/html/public
+      - ./src:/var/www/html/src
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - tokonet
+
+  db:
+    image: mysql:8.0
+    container_name: tokonusantara-db
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: RootToko2026!
+      MYSQL_DATABASE: tokonusantara
+      MYSQL_USER: toko_user
+      MYSQL_PASSWORD: TokoPass2026!
+      TZ: Asia/Jakarta
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - tokonusantara_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "toko_user", "-pTokoPass2026!"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - tokonet
+
+  internal-service:
+    image: php:8.2-cli
+    container_name: tokonusantara-internal
+    working_dir: /app
+    command: php -S 0.0.0.0:80 -t /app
+    volumes:
+      - ./internal-service:/app:ro
+    networks:
+      - tokonet
+
+  admin-bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    container_name: tokonusantara-admin-bot
+    environment:
+      TARGET_URL: http://web
+      ADMIN_EMAIL: admin@tokonusantara.local
+      ADMIN_PASS: AdminSuper2026!
+      BOT_INTERVAL_MS: "30000"
+    depends_on:
+      - web
+    networks:
+      - tokonet
+
+networks:
+  tokonet:
+    driver: bridge
+
+volumes:
+  tokonusantara_db_data:
