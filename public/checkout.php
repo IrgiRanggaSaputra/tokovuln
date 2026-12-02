@@ -27,7 +27,7 @@ if (empty($cartItems)) {
 
 $subtotal = 0.0;
 $groupedStores = [];
-foreach ($cartItems as $ci) {
+foreach ($cartItems as &$ci) {
     $line = (float) $ci['price'] * (int) $ci['qty'];
     $subtotal += $line;
     $sid = (int) $ci['store_id'];
@@ -41,6 +41,7 @@ foreach ($cartItems as $ci) {
     $ci['line_total'] = $line;
     $groupedStores[$sid]['items'][] = $ci;
 }
+unset($ci);
 
 // Ambil klaim voucher
 $vcStmt = $pdo->prepare("
