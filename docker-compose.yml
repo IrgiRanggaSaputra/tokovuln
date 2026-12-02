@@ -21,6 +21,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
     networks:
       - tokonet
 
@@ -42,6 +43,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 15
+    restart: unless-stopped
     networks:
       - tokonet
 
@@ -52,6 +54,7 @@ services:
     command: php -S 0.0.0.0:80 -t /app
     volumes:
       - ./internal-service:/app:ro
+    restart: unless-stopped
     networks:
       - tokonet
 
@@ -67,6 +70,7 @@ services:
       BOT_INTERVAL_MS: "30000"
     depends_on:
       - web
+    restart: unless-stopped
     networks:
       - tokonet
 
