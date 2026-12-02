@@ -213,32 +213,62 @@ require_once __DIR__ . '/../src/views/header.php';
 
             <div class="space-y-2.5 text-xs">
                 <button type="button" @click="fillDemo('budi.santoso@email.com', 'Password123!')"
-                        class="w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Pembeli (Customer)</span>
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Pembeli 1 (Budi Santoso)</span>
                         <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">customer</span>
                     </div>
                     <p class="font-mono text-gray-600 mt-1">budi.santoso@email.com</p>
                     <p class="font-mono text-gray-400">Password123!</p>
                 </button>
 
-                <button type="button" @click="fillDemo('toko.elektronik@email.com', 'Seller123!')"
-                        class="w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                <button type="button" @click="fillDemo('siti.aisyah@email.com', 'Password123!')"
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Penjual (Nusantara Gadget Official)</span>
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Pembeli 2 (Siti Aisyah Putri)</span>
+                        <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">customer</span>
+                    </div>
+                    <p class="font-mono text-gray-600 mt-1">siti.aisyah@email.com</p>
+                    <p class="font-mono text-gray-400">Password123!</p>
+                </button>
+
+                <button type="button" @click="fillDemo('toko.elektronik@email.com', 'Seller123!')"
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Penjual 1 (Nusantara Gadget Official)</span>
                         <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">seller</span>
                     </div>
                     <p class="font-mono text-gray-600 mt-1">toko.elektronik@email.com</p>
                     <p class="font-mono text-gray-400">Seller123!</p>
                 </button>
 
-                <button type="button" @click="fillDemo('admin@tokonusantara.local', 'AdminSuper2026!')"
-                        class="w-full text-left p-3.5 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                <button type="button" @click="fillDemo('fashion.bandung@email.com', 'Seller123!')"
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
                     <div class="flex items-center justify-between">
-                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Admin Platform</span>
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Penjual 2 (Karya Mode Bandung)</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">seller</span>
+                    </div>
+                    <p class="font-mono text-gray-600 mt-1">fashion.bandung@email.com</p>
+                    <p class="font-mono text-gray-400">Seller123!</p>
+                </button>
+
+                <button type="button" @click="fillDemo('admin@tokonusantara.local', 'AdminSuper2026!')"
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Admin 1 (Administrator Utama)</span>
                         <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">admin</span>
                     </div>
                     <p class="font-mono text-gray-600 mt-1">admin@tokonusantara.local</p>
+                    <p class="font-mono text-gray-400">AdminSuper2026!</p>
+                </button>
+
+                <button type="button" @click="fillDemo('moderator@tokonusantara.local', 'AdminSuper2026!')"
+                        class="w-full text-left p-3 rounded-xl border border-gray-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-gray-800 group-hover:text-emerald-700">Admin 2 (Moderator Konten)</span>
+                        <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">admin</span>
+                    </div>
+                    <p class="font-mono text-gray-600 mt-1">moderator@tokonusantara.local</p>
                     <p class="font-mono text-gray-400">AdminSuper2026!</p>
                 </button>
             </div>

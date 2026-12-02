@@ -252,7 +252,8 @@ INSERT INTO users (id, name, email, password, phone, address, city, role, is_sel
 (4, 'Larasati Kusuma', 'fashion.bandung@email.com', '$2y$10$1Bq7pwhq.UjOppEZPw8wNOPD/bGPFdaD4xE0iBA1bEPkDXZuM0x/u', '082114455667', 'Jl. Ir. H. Juanda (Dago) No. 115, Coblong', 'Bandung', 'seller', 1, 350000.00, '5512'),
 (5, 'Hendra Gunawan', 'rumah.surabaya@email.com', '$2y$10$1Bq7pwhq.UjOppEZPw8wNOPD/bGPFdaD4xE0iBA1bEPkDXZuM0x/u', '081332211445', 'Jl. Raya Darmo No. 88, Wonokromo', 'Surabaya', 'seller', 1, 420000.00, '6184'),
 (6, 'Siti Aisyah Putri', 'siti.aisyah@email.com', '$2y$10$XI6o2RdI7Ui9FoAS22JCleUgfTqeHvQvPipCMA.4wiehcmT.fexTC', '085711223344', 'Perumahan Griya Permata Blok C4 No. 9, Sleman (Catatan: Titip satpam bila tidak di rumah)', 'Yogyakarta', 'customer', 0, 890000.00, '1190'),
-(7, 'Andi Pratama Putra', 'andi.pratama@email.com', '$2y$10$XI6o2RdI7Ui9FoAS22JCleUgfTqeHvQvPipCMA.4wiehcmT.fexTC', '081908776655', 'Apartemen Taman Melati Tower A Lt. 19 Unit 1908, Margonda Raya', 'Depok', 'customer', 0, 410000.00, '3348');
+(7, 'Andi Pratama Putra', 'andi.pratama@email.com', '$2y$10$XI6o2RdI7Ui9FoAS22JCleUgfTqeHvQvPipCMA.4wiehcmT.fexTC', '081908776655', 'Apartemen Taman Melati Tower A Lt. 19 Unit 1908, Margonda Raya', 'Depok', 'customer', 0, 410000.00, '3348'),
+(8, 'Moderator Konten', 'moderator@tokonusantara.local', '$2y$10$997tJFQmh4nOfRuxiZA1O.RqIUKlL/oi3i.QacVVpsdcOyaiWN5OO', '081100002222', 'Menara Tokonusantara Lt. 27, Jl. Jend. Sudirman Kav. 52-53', 'Jakarta Selatan', 'admin', 0, 0.00, '9013');
 
 -- B. Stores
 INSERT INTO stores (id, user_id, store_name, slug, city, badge, description, logo_url, balance, rating, is_verified, bank_name, bank_account, bank_holder) VALUES

@@ -1,0 +1,80 @@
+INSERT INTO users (
+    name, email, password, phone, address, city, role, is_seller, wallet_balance, otp_code
+) VALUES
+-- 2 User Role Customer (Password: Password123!)
+(
+    'Dewi Kartika',
+    'dewi.kartika@email.com',
+    '$2y$10$XI6o2RdI7Ui9FoAS22JCleUgfTqeHvQvPipCMA.4wiehcmT.fexTC',
+    '081233445566',
+    'Jl. Tebet Barat Dalam No. 14, Tebet',
+    'Jakarta Selatan',
+    'customer',
+    0,
+    750000.00,
+    '2104'
+),
+(
+    'Reza Mahendra',
+    'reza.mahendra@email.com',
+    '$2y$10$XI6o2RdI7Ui9FoAS22JCleUgfTqeHvQvPipCMA.4wiehcmT.fexTC',
+    '085677889900',
+    'Jl. Setiabudi No. 72, Sukasari',
+    'Bandung',
+    'customer',
+    0,
+    500000.00,
+    '4381'
+),
+
+-- 2 User Role Seller (Password: Seller123!)
+(
+    'Bagus Prasetio',
+    'kuliner.jogja@email.com',
+    '$2y$10$1Bq7pwhq.UjOppEZPw8wNOPD/bGPFdaD4xE0iBA1bEPkDXZuM0x/u',
+    '082211009988',
+    'Jl. Malioboro No. 55, Gedongtengen',
+    'Yogyakarta',
+    'seller',
+    1,
+    1200000.00,
+    '5129'
+),
+(
+    'Nadia Kusumawati',
+    'skincare.jakarta@email.com',
+    '$2y$10$1Bq7pwhq.UjOppEZPw8wNOPD/bGPFdaD4xE0iBA1bEPkDXZuM0x/u',
+    '081388776611',
+    'Ruko Kelapa Gading Blok C2 No. 8',
+    'Jakarta Utara',
+    'seller',
+    1,
+    950000.00,
+    '6740'
+),
+
+-- 2 User Role Admin (Password: AdminSuper2026!)
+(
+    'Dimas Security Ops',
+    'secops@tokonusantara.local',
+    '$2y$10$997tJFQmh4nOfRuxiZA1O.RqIUKlL/oi3i.QacVVpsdcOyaiWN5OO',
+    '081100003333',
+    'Menara Tokonusantara Lt. 26, Jl. Jend. Sudirman',
+    'Jakarta Selatan',
+    'admin',
+    0,
+    0.00,
+    '8801'
+),
+(
+    'Tari Finance Admin',
+    'finance.admin@tokonusantara.local',
+    '$2y$10$997tJFQmh4nOfRuxiZA1O.RqIUKlL/oi3i.QacVVpsdcOyaiWN5OO',
+    '081100004444',
+    'Menara Tokonusantara Lt. 25, Jl. Jend. Sudirman',
+    'Jakarta Selatan',
+    'admin',
+    0,
+    0.00,
+    '8802'
+);
