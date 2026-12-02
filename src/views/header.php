@@ -219,7 +219,10 @@ $selectedCat = $_GET['category'] ?? '';
                             <div class="px-4 py-2.5 border-b border-gray-100">
                                 <p class="font-bold text-gray-800 truncate"><?= e($currentUser['name']) ?></p>
                                 <p class="text-xs text-gray-500 truncate"><?= e($currentUser['email']) ?></p>
-                                <p class="text-xs font-semibold text-emerald-600 mt-1">Saldo: <?= format_rupiah($currentUser['wallet_balance']) ?></p>
+                                <div class="flex items-center justify-between mt-1.5">
+                                    <p class="text-xs font-semibold text-emerald-600">Saldo: <?= format_rupiah($currentUser['wallet_balance']) ?></p>
+                                    <a href="/profile.php?tab=topup" class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">+ Top Up</a>
+                                </div>
                             </div>
                             <a href="/profile.php" class="flex items-center gap-2.5 px-4 py-2 text-gray-700 hover:bg-gray-50">
                                 <i data-lucide="user" class="w-4 h-4 text-gray-400"></i>

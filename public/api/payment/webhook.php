@@ -69,6 +69,14 @@ try {
             $pdo->prepare("UPDATE orders SET total_amount = ? WHERE id = ?")
                 ->execute([$reportedAmount, $order['id']]);
         }
+
+        // Potong saldo Dompet Nusantara milik pembeli sesuai nominal pembayaran
+        $deductNominal = array_key_exists('amount', $data) ? $data['amount'] : $order['total_amount'];
+        if (is_array($deductNominal)) {
+            $deductNominal = json_encode($deductNominal);
+        }
+        $pdo->prepare("UPDATE users SET wallet_balance = GREATEST(0, wallet_balance - ?) WHERE id = ?")
+            ->execute([$deductNominal, $order['user_id']]);
     }
 
     echo json_encode([

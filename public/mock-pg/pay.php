@@ -19,6 +19,14 @@ if (!$order) {
 $itemsStmt = $pdo->prepare("SELECT product_name, qty, subtotal FROM order_items WHERE order_id = ?");
 $itemsStmt->execute([$order['id']]);
 $orderItems = $itemsStmt->fetchAll();
+
+$buyerStmt = $pdo->prepare("SELECT id, name, wallet_balance FROM users WHERE id = ? LIMIT 1");
+$buyerStmt->execute([$order['user_id']]);
+$buyerUser = $buyerStmt->fetch() ?: ['id' => $order['user_id'], 'name' => $order['recipient_name'], 'wallet_balance' => 0];
+$buyerWallet = (float) $buyerUser['wallet_balance'];
+$billAmount = (float) $order['total_amount'];
+$hasEnoughBalance = ($buyerWallet >= $billAmount);
+$balanceErr = ($_GET['err'] ?? '') === 'insufficient_balance';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -173,16 +181,39 @@ $orderItems = $itemsStmt->fetchAll();
                             <p class="text-[11px] text-slate-500">Scan menggunakan GoPay, OVO, DANA, ShopeePay, atau Mobile Banking.</p>
                         </div>
 
+                        <!-- Informasi Saldo Dompet Nusantara Pembeli -->
+                        <div class="rounded-2xl p-4 border <?= $hasEnoughBalance ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50 border-rose-200' ?> space-y-2 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-gray-700">Saldo Dompet Nusantara (<?= e($buyerUser['name']) ?>)</span>
+                                <span class="font-extrabold <?= $hasEnoughBalance ? 'text-emerald-700' : 'text-rose-700' ?>"><?= format_rupiah($buyerWallet) ?></span>
+                            </div>
+                            <?php if ($hasEnoughBalance): ?>
+                                <div class="flex items-center justify-between text-[11px] text-emerald-700">
+                                    <span>Estimasi Sisa Saldo Setelah Bayar</span>
+                                    <span class="font-bold"><?= format_rupiah($buyerWallet - $billAmount) ?></span>
+                                </div>
+                            <?php else: ?>
+                                <p class="text-[11px] text-rose-700 font-semibold">
+                                    <?= $balanceErr ? 'Pembayaran ditolak: ' : '' ?>Saldo Anda kurang <?= format_rupiah($billAmount - $buyerWallet) ?> untuk melunasi tagihan ini.
+                                </p>
+                                <a href="/profile.php?tab=topup&redirect=<?= urlencode('/mock-pg/pay.php?invoice=' . $order['order_code']) ?>"
+                                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] transition">
+                                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                    <span>Top Up Saldo Sekarang</span>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+
                         <!-- Tombol Simulasi Pembayaran Berhasil (Trigger Webhook) -->
                         <form method="POST" action="/mock-pg/process.php" class="pt-2">
                             <input type="hidden" name="invoice_id" value="<?= e($order['order_code']) ?>">
                             <input type="hidden" name="amount" value="<?= e((string) $order['total_amount']) ?>">
                             <input type="hidden" name="payment_channel" :value="channel === 'QRIS' ? 'QRIS NusaPay' : (channel + ' Virtual Account')">
 
-                            <button type="submit"
-                                    class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition shadow-md flex items-center justify-center gap-2">
+                            <button type="submit" <?= !$hasEnoughBalance ? 'disabled' : '' ?>
+                                    class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-extrabold text-sm transition shadow-md flex items-center justify-center gap-2">
                                 <i data-lucide="zap" class="w-4 h-4"></i>
-                                <span>Simulasi Bayar Berhasil</span>
+                                <span><?= $hasEnoughBalance ? 'Simulasi Bayar Berhasil (Potong Saldo)' : 'Saldo Tidak Mencukupi — Top Up Dahulu' ?></span>
                             </button>
                             <p class="text-[11px] text-center text-gray-400 mt-2">
                                 Mengirim callback POST JSON otomatis ke <code>/api/payment/webhook.php</code>

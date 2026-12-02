@@ -7,6 +7,26 @@ if (!$currentUser) {
 }
 
 $activeTab = $_GET['tab'] ?? 'biodata';
+$topupSuccess = null;
+$topupError = null;
+$redirectAfterTopup = trim($_GET['redirect'] ?? $_POST['redirect'] ?? '');
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'topup') {
+    $activeTab = 'topup';
+    $amount = (float) ($_POST['amount'] ?? 0);
+    $method = trim($_POST['topup_method'] ?? 'Transfer Bank BCA');
+
+    if ($amount < 10000) {
+        $topupError = 'Minimal nominal Top Up adalah Rp 10.000.';
+    } elseif ($amount > 100000000) {
+        $topupError = 'Maksimal sekali Top Up adalah Rp 100.000.000.';
+    } else {
+        $pdo->prepare("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?")
+            ->execute([$amount, $currentUser['id']]);
+        $currentUser['wallet_balance'] = (float) $currentUser['wallet_balance'] + $amount;
+        $topupSuccess = 'Top Up sebesar ' . format_rupiah($amount) . " melalui {$method} berhasil masuk ke Dompet Nusantara!";
+    }
+}
 
 // Ambil daftar pesanan milik user
 $ordStmt = $pdo->prepare("
@@ -87,9 +107,16 @@ require_once __DIR__ . '/../src/views/header.php';
                 </div>
             </div>
 
-            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl p-3.5 text-white">
-                <p class="text-[11px] text-emerald-100">Saldo Dompet Nusantara</p>
-                <p class="text-lg font-extrabold mt-0.5"><?= format_rupiah($currentUser['wallet_balance']) ?></p>
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-xl p-3.5 text-white space-y-2.5">
+                <div>
+                    <p class="text-[11px] text-emerald-100">Saldo Dompet Nusantara</p>
+                    <p class="text-lg font-extrabold mt-0.5"><?= format_rupiah($currentUser['wallet_balance']) ?></p>
+                </div>
+                <button type="button" @click="tab = 'topup'"
+                        class="w-full py-1.5 px-3 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span>Top Up Saldo</span>
+                </button>
             </div>
 
             <nav class="space-y-1 text-xs font-bold">
@@ -98,6 +125,12 @@ require_once __DIR__ . '/../src/views/header.php';
                         class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition">
                     <i data-lucide="user-cog" class="w-4 h-4"></i>
                     <span>Biodata &amp; Alamat</span>
+                </button>
+                <button type="button" @click="tab = 'topup'"
+                        :class="tab === 'topup' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50'"
+                        class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>Top Up Dompet Nusantara</span>
                 </button>
                 <button type="button" @click="tab = 'orders'"
                         :class="tab === 'orders' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50'"
@@ -247,6 +280,81 @@ require_once __DIR__ . '/../src/views/header.php';
                         <?php endforeach; ?>
                     </div>
                 <?php endif; ?>
+            </section>
+
+            <!-- Tab: Top Up Saldo Dompet Nusantara -->
+            <section x-show="tab === 'topup'" x-cloak class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8 space-y-6"
+                     x-data="{ topupAmount: 500000 }">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-gray-900">Top Up Saldo Dompet Nusantara</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Isi saldo untuk melakukan pembayaran cepat di kasir NusaPay.</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[11px] text-gray-400">Saldo Saat Ini</p>
+                        <p class="text-base font-extrabold text-emerald-600"><?= format_rupiah($currentUser['wallet_balance']) ?></p>
+                    </div>
+                </div>
+
+                <?php if ($topupSuccess): ?>
+                    <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-xs font-semibold flex flex-wrap items-center justify-between gap-3">
+                        <span><?= e($topupSuccess) ?></span>
+                        <?php if ($redirectAfterTopup !== '' && strpos($redirectAfterTopup, '/') === 0): ?>
+                            <a href="<?= e($redirectAfterTopup) ?>"
+                               class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition">
+                                Lanjut Bayar Tagihan &rarr;
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($topupError): ?>
+                    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-xs font-semibold">
+                        <?= e($topupError) ?>
+                    </div>
+                <?php endif; ?>
+
+                <form method="POST" action="/profile.php?tab=topup" class="space-y-5 max-w-xl">
+                    <input type="hidden" name="action" value="topup">
+                    <input type="hidden" name="redirect" value="<?= e($redirectAfterTopup) ?>">
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2">Pilih Nominal Cepat</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+                            <?php foreach ([100000 => 'Rp 100.000', 250000 => 'Rp 250.000', 500000 => 'Rp 500.000', 1000000 => 'Rp 1.000.000', 2500000 => 'Rp 2.500.000', 5000000 => 'Rp 5.000.000'] as $val => $lbl): ?>
+                                <button type="button" @click="topupAmount = <?= $val ?>"
+                                        :class="Number(topupAmount) === <?= $val ?> ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-gray-200 text-gray-700 hover:border-gray-400'"
+                                        class="py-2.5 px-3 rounded-xl border transition">
+                                    <?= $lbl ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Atau Masukkan Nominal Manual (Rp)</label>
+                        <input type="number" name="amount" x-model="topupAmount" min="10000" max="100000000" step="1000" required
+                               class="w-full px-4 py-2.5 text-sm font-extrabold bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:bg-white focus:border-emerald-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Metode Top Up</label>
+                        <select name="topup_method"
+                                class="w-full px-4 py-2.5 text-xs font-semibold bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:border-emerald-600">
+                            <option value="Transfer Bank BCA (Instan)">Transfer Bank BCA (Instan)</option>
+                            <option value="Mandiri Virtual Account">Mandiri Virtual Account</option>
+                            <option value="BNI Virtual Account">BNI Virtual Account</option>
+                            <option value="QRIS NusaPay">QRIS NusaPay</option>
+                            <option value="Gerai Alfamart / Indomaret">Gerai Alfamart / Indomaret</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        <span>Top Up Sekarang</span>
+                    </button>
+                </form>
             </section>
 
         </div>

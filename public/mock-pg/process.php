@@ -15,6 +15,21 @@ if ($invoiceId === '') {
     exit;
 }
 
+// Pastikan saldo Dompet Nusantara pembeli mencukupi sebelum konfirmasi pembayaran
+$ordChk = $pdo->prepare("
+    SELECT o.total_amount, u.wallet_balance
+    FROM orders o
+    JOIN users u ON o.user_id = u.id
+    WHERE o.order_code = ? AND o.status = 'UNPAID'
+    LIMIT 1
+");
+$ordChk->execute([$invoiceId]);
+$ordRow = $ordChk->fetch();
+if ($ordRow && (float) $ordRow['wallet_balance'] < (float) $ordRow['total_amount']) {
+    header('Location: /mock-pg/pay.php?invoice=' . urlencode($invoiceId) . '&err=insufficient_balance');
+    exit;
+}
+
 $payloadArray = [
     'invoice_id'     => $invoiceId,
     'status'         => 'PAID',
